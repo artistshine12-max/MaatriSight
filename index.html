@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MaatriSight | SDG 3.1 Maternal Health Intelligence</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --navy-mid: #1e293b;
+      --blue: #1d4ed8;
+      --blue-light: #eff6ff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --low-bg: #dcfce7;
+      --low-txt: #166534;
+      --mod-bg: #fef9c3;
+      --mod-txt: #854d0e;
+      --high-bg: #ffedd5;
+      --high-txt: #9a3412;
+      --crit-bg: #fee2e2;
+      --crit-txt: #991b1b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 265px;
+      background: var(--navy);
+      color: #f8fafc;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .brand h1 { font-size: 18px; letter-spacing: 0.4px; }
+    .brand p { font-size: 11px; color: #94a3b8; }
+
+    .nav-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #94a3b8;
+      margin: 22px 0 10px;
+    }
+    .nav-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-bottom: 4px;
+    }
+    .nav-item:hover, .nav-item.active {
+      background: rgba(37, 99, 235, 0.25);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .model-box {
+      background: var(--navy-mid);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 12px;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      margin-right: 6px;
+    }
+    .model-box small {
+      display: block;
+      color: #94a3b8;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+    .mode-pill {
+      margin-top: 8px;
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(37, 99, 235, 0.25);
+      color: #93c5fd;
+    }
+
+    .main {
+      flex: 1;
+      padding: 22px 26px;
+      overflow-y: auto;
+    }
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .topbar-title h2 { font-size: 17px; color: var(--navy); }
+    .topbar-title span { font-size: 12px; color: var(--muted); }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; }
+    select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .kpi-val {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 6px 0 4px;
+      color: var(--navy);
+    }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 8px 0 4px;
+    }
+    .tier-Low { background: var(--low-bg); color: var(--low-txt); }
+    .tier-Moderate { background: var(--mod-bg); color: var(--mod-txt); }
+    .tier-High { background: var(--high-bg); color: var(--high-txt); }
+    .tier-Critical { background: var(--crit-bg); color: var(--crit-txt); }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .card-header h3 { font-size: 15px; color: var(--navy); }
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--blue-light);
+      color: var(--blue);
+    }
+
+    .slider-row { margin-bottom: 14px; }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .slider-top span.val { color: var(--blue); }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .sim-result-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+    }
+    .sim-metric small { display: block; font-size: 11px; color: var(--muted); }
+    .sim-metric strong { font-size: 16px; color: var(--navy); }
+    .sim-metric strong.good { color: #15803d; }
+
+    .lever-pill {
+      background: #eff6ff;
+      border-left: 4px solid var(--blue);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      color: var(--blue);
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+    .driver-list {
+      list-style: none;
+      font-size: 13px;
+      color: #334155;
+      margin-bottom: 14px;
+    }
+    .driver-list li {
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+    }
+    .btn {
+      width: 100%;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--navy);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--blue); }
+    .btn-outline {
+      background: #f8fafc;
+      color: var(--navy);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .btn-outline:hover { background: #e2e8f0; }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 125px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 9px;
+      font-size: 12.5px;
+    }
+    .bar-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .granite-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #1e293b;
+    }
+    .granite-box ol { padding-left: 18px; margin-top: 8px; }
+    .granite-box li { margin-bottom: 6px; }
+
+    @media (max-width: 1024px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .content-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-badge">M</div>
+        <div>
+          <h1>MAATRISIGHT</h1>
+          <p>SDG 3.1 Intelligence Platform</p>
+        </div>
+      </div>
+
+      <div class="nav-label">Navigation</div>
+      <button class="nav-item active" onclick="scrollToSection('top')">Dashboard Overview</button>
+      <button class="nav-item" onclick="scrollToSection('simCard')">What-If Policy Simulator</button>
+      <button class="nav-item" onclick="scrollToSection('rankCard')">State MMR Comparison</button>
+      <button class="nav-item" onclick="scrollToSection('graniteCard')">Granite Policy Brief</button>
+    </div>
+
+    <div class="model-box">
+      <div><span class="status-dot"></span><strong>MMR Model Connected</strong></div>
+      <small>Deployment: 01a25655-856b-777b-b945-31f548eab4f5</small>
+      <small>Risk Tier, Score &amp; SDG 3.1 status derived from predicted MMR</small>
+      <span class="mode-pill" id="scoringModeBadge">Scoring: Checking Backend...</span>
+    </div>
+  </aside>
+
+  <main class="main" id="top">
+    <div class="topbar">
+      <div class="topbar-title">
+        <h2>SDG 3.1 Maternal Mortality &amp; Policy Impact Dashboard</h2>
+        <span id="contextSubtitle">Target: MMR &lt; 70 per 100,000 live births</span>
+      </div>
+      <div class="filters">
+        <select id="stateSelect" onchange="onFilterChange()"></select>
+        <select id="areaSelect" onchange="onFilterChange()">
+          <option value="Rural">Rural</option>
+          <option value="Total">Total</option>
+          <option value="Urban">Urban</option>
+        </select>
+      </div>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Predicted MMR</div>
+        <div class="kpi-val" id="kpiMmr">176.2</div>
+        <div class="kpi-sub">per 1,00,000 live births</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">SDG 3.1 Target (&lt; 70.0)</div>
+        <div class="kpi-val" id="kpiGap">+106.2</div>
+        <div class="kpi-sub" id="kpiGapSub">Points above UN 2030 goal</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Derived Risk Tier</div>
+        <div><span class="badge tier-Critical" id="kpiTier">CRITICAL</span></div>
+        <div class="kpi-sub" id="kpiRiskScore">Vulnerability Score: 80 / 100</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">2030 Trajectory Status</div>
+        <div class="kpi-val" id="kpiTrack">NO</div>
+        <div class="kpi-sub" id="kpiProj2030">Projected 2030 MMR: 107.8</div>
+      </div>
+    </section>
+
+    <section class="content-grid">
+      <div class="card" id="simCard">
+        <div class="card-header">
+          <h3>What-If Policy Simulator</h3>
+          <span class="tag">Live Re-Scoring</span>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-top">
+            <span>4+ Antenatal Care Visits (ANC 4+)</span>
+            <span class="val" id="ancVal">38.9%</span>
+          </div>
+          <input type="range" id="ancSlider" min="20" max="98" step="0.5" oninput="runSimulation()" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-top">
+            <span>Institutional Deliveries (%)</span>
+            <span class="val" id="instVal">79.1%</span>
+          </div>
+          <input type="range" id="instSlider" min="50" max="100" step="0.5" oninput="runSimulation()" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-top">
+            <span>Postnatal Care within 48 Hours (%)</span>
+            <span class="val" id="pncVal">68.0%</span>
+          </div>
+          <input type="range" id="pncSlider" min="45" max="98" step="0.5" oninput="runSimulation()" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-top">
+            <span>Adolescent Birth Rate (per 1,000 women 15–19)</span>
+            <span class="val" id="adolVal">11.1</span>
+          </div>
+          <input type="range" id="adolSlider" min="2" max="25" step="0.2" oninput="runSimulation()" />
+        </div>
+
+        <div class="sim-result-box">
+          <div class="sim-metric">
+            <small>Baseline &rarr; Simulated MMR</small>
+            <strong id="simMmrCompare">176.2 &rarr; 176.2</strong>
+          </div>
+          <div class="sim-metric">
+            <small>Improvement Factor</small>
+            <strong class="good" id="simImprovement">0.0 pts (0.0%)</strong>
+          </div>
+          <div class="sim-metric">
+            <small>Risk Tier Shift</small>
+            <strong id="simTierShift">CRITICAL &rarr; CRITICAL</strong>
+          </div>
+        </div>
+
+        <button class="btn btn-outline" onclick="resetSliders()">Reset Sliders to State Baseline</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Top Priority Action Lever</h3>
+          <span class="tag">Bottleneck Diagnostics</span>
+        </div>
+
+        <div class="lever-pill" id="priorityLever">Expand_ANC_4Plus</div>
+        <ul class="driver-list" id="driverList"></ul>
+        <button class="btn" onclick="generateGraniteBrief()">Refresh IBM Granite Policy Brief</button>
+      </div>
+    </section>
+
+    <section class="content-grid">
+      <div class="card" id="rankCard">
+        <div class="card-header">
+          <h3>State MMR Burden Snapshot (vs. SDG 3.1 Goal &lt; 70)</h3>
+          <span class="tag">National Benchmark</span>
+        </div>
+        <div id="stateBars"></div>
+      </div>
+
+      <div class="card" id="graniteCard">
+        <div class="card-header">
+          <h3>IBM Granite Actionable Policy Brief</h3>
+          <span class="tag">WHO &bull; UNICEF &bull; SUMAN</span>
+        </div>
+        <div class="granite-box" id="graniteBrief"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STATE_DATA = {
+      "Uttar Pradesh": {
+        "Rural": { region: "North", group: "EAG", mmr: 176.2, anc4: 38.9, inst: 79.1, pnc48: 68.0, adol: 11.1, anemia: 47.1, emoc: 49.9, workers: 15.8, velocity: -19.53 },
+        "Total": { region: "North", group: "EAG", mmr: 157.1, anc4: 40.0, inst: 86.6, pnc48: 77.8, adol: 9.2, anemia: 51.0, emoc: 63.4, workers: 27.9, velocity: -19.53 },
+        "Urban": { region: "North", group: "EAG", mmr: 121.5, anc4: 50.5, inst: 83.4, pnc48: 75.5, adol: 8.6, anemia: 42.0, emoc: 64.4, workers: 33.5, velocity: -19.53 }
+      },
+      "Assam": {
+        "Rural": { region: "North-East", group: "EAG", mmr: 188.1, anc4: 51.5, inst: 84.7, pnc48: 72.6, adol: 18.5, anemia: 61.8, emoc: 60.8, workers: 25.1, velocity: -27.46 },
+        "Total": { region: "North-East", group: "EAG", mmr: 232.7, anc4: 43.1, inst: 75.1, pnc48: 65.0, adol: 17.4, anemia: 55.0, emoc: 60.0, workers: 26.1, velocity: -27.46 },
+        "Urban": { region: "North-East", group: "EAG", mmr: 149.0, anc4: 58.0, inst: 83.8, pnc48: 78.6, adol: 14.0, anemia: 56.9, emoc: 77.4, workers: 43.6, velocity: -27.46 }
+      },
+      "Madhya Pradesh": {
+        "Rural": { region: "Central", group: "EAG", mmr: 185.9, anc4: 54.3, inst: 92.7, pnc48: 80.3, adol: 12.3, anemia: 59.5, emoc: 59.3, workers: 22.0, velocity: -9.71 },
+        "Total": { region: "Central", group: "EAG", mmr: 150.9, anc4: 59.5, inst: 97.7, pnc48: 86.4, adol: 10.4, anemia: 45.0, emoc: 68.6, workers: 28.4, velocity: -9.71 },
+        "Urban": { region: "Central", group: "EAG", mmr: 138.9, anc4: 64.7, inst: 92.6, pnc48: 81.5, adol: 7.8, anemia: 51.3, emoc: 70.2, workers: 38.8, velocity: -9.71 }
+      },
+      "Odisha": {
+        "Rural": { region: "East", group: "EAG", mmr: 129.6, anc4: 77.4, inst: 92.6, pnc48: 84.1, adol: 8.1, anemia: 69.2, emoc: 52.2, workers: 13.7, velocity: -4.97 },
+        "Total": { region: "East", group: "EAG", mmr: 121.4, anc4: 77.0, inst: 95.0, pnc48: 89.9, adol: 11.6, anemia: 64.1, emoc: 73.0, workers: 34.1, velocity: -4.97 },
+        "Urban": { region: "East", group: "EAG", mmr: 100.5, anc4: 90.0, inst: 95.6, pnc48: 88.9, adol: 9.3, anemia: 62.5, emoc: 83.6, workers: 45.4, velocity: -4.97 }
+      },
+      "Rajasthan": {
+        "Rural": { region: "North", group: "EAG", mmr: 118.8, anc4: 62.3, inst: 96.6, pnc48: 87.2, adol: 14.4, anemia: 49.6, emoc: 61.3, workers: 23.1, velocity: -22.68 },
+        "Total": { region: "North", group: "EAG", mmr: 110.0, anc4: 51.3, inst: 96.9, pnc48: 87.3, adol: 10.8, anemia: 43.8, emoc: 69.6, workers: 31.1, velocity: -22.68 },
+        "Urban": { region: "North", group: "EAG", mmr: 80.7, anc4: 66.8, inst: 100.0, pnc48: 90.9, adol: 4.7, anemia: 41.5, emoc: 75.6, workers: 37.4, velocity: -22.68 }
+      },
+      "Bihar": {
+        "Rural": { region: "East", group: "EAG", mmr: 106.6, anc4: 25.6, inst: 75.6, pnc48: 67.1, adol: 21.2, anemia: 63.8, emoc: 43.6, workers: 12.9, velocity: -12.7 },
+        "Total": { region: "East", group: "EAG", mmr: 104.0, anc4: 26.6, inst: 83.3, pnc48: 70.3, adol: 17.6, anemia: 63.1, emoc: 52.8, workers: 15.7, velocity: -12.7 },
+        "Urban": { region: "East", group: "EAG", mmr: 82.8, anc4: 42.3, inst: 83.8, pnc48: 73.2, adol: 14.4, anemia: 57.7, emoc: 62.6, workers: 29.0, velocity: -12.7 }
+      },
+      "Tamil Nadu": {
+        "Rural": { region: "South", group: "Non-EAG", mmr: 49.0, anc4: 85.4, inst: 100.0, pnc48: 92.2, adol: 9.0, anemia: 49.0, emoc: 82.8, workers: 49.0, velocity: -6.63 },
+        "Total": { region: "South", group: "Non-EAG", mmr: 64.2, anc4: 91.7, inst: 100.0, pnc48: 93.5, adol: 10.6, anemia: 50.9, emoc: 91.0, workers: 56.3, velocity: -6.63 },
+        "Urban": { region: "South", group: "Non-EAG", mmr: 48.7, anc4: 97.2, inst: 100.0, pnc48: 91.9, adol: 2.0, anemia: 49.4, emoc: 99.0, workers: 68.5, velocity: -6.63 }
+      },
+      "Maharashtra": {
+        "Rural": { region: "West", group: "Non-EAG", mmr: 46.4, anc4: 66.2, inst: 94.2, pnc48: 86.5, adol: 11.6, anemia: 50.8, emoc: 64.0, workers: 33.0, velocity: -5.01 },
+        "Total": { region: "West", group: "Non-EAG", mmr: 41.1, anc4: 66.4, inst: 96.0, pnc48: 88.0, adol: 11.3, anemia: 48.1, emoc: 74.9, workers: 43.4, velocity: -5.01 },
+        "Urban": { region: "West", group: "Non-EAG", mmr: 31.9, anc4: 83.5, inst: 94.8, pnc48: 93.8, adol: 3.8, anemia: 43.9, emoc: 78.5, workers: 50.6, velocity: -5.01 }
+      },
+      "Kerala": {
+        "Rural": { region: "South", group: "Non-EAG", mmr: 14.6, anc4: 77.8, inst: 100.0, pnc48: 87.5, adol: 8.9, anemia: 38.6, emoc: 96.4, workers: 59.6, velocity: -3.48 },
+        "Total": { region: "South", group: "Non-EAG", mmr: 23.3, anc4: 84.5, inst: 100.0, pnc48: 88.9, adol: 5.4, anemia: 32.7, emoc: 99.0, workers: 67.8, velocity: -3.48 },
+        "Urban": { region: "South", group: "Non-EAG", mmr: 19.6, anc4: 88.9, inst: 100.0, pnc48: 90.2, adol: 2.0, anemia: 30.4, emoc: 99.0, workers: 79.0, velocity: -3.48 }
+      }
+    };
+
+    const STATE_RANK_SNAPSHOT = [
+      { name: "Assam", mmr: 197.2 },
+      { name: "Uttar Pradesh", mmr: 175.5 },
+      { name: "Madhya Pradesh", mmr: 172.6 },
+      { name: "Odisha", mmr: 141.3 },
+      { name: "Rajasthan", mmr: 138.7 },
+      { name: "Tamil Nadu", mmr: 56.7 },
+      { name: "Maharashtra", mmr: 40.2 },
+      { name: "Kerala", mmr: 34.4 }
+    ];
+
+    let currentBase = null;
+    let backendOnline = false;
+
+    function classifyFromMMR(mmr) {
+      let tier = "Low";
+      if (mmr >= 130) tier = "Critical";
+      else if (mmr >= 70) tier = "High";
+      else if (mmr >= 50) tier = "Moderate";
+
+      const score = Math.min(99, Math.max(5, Math.round((mmr / 220) * 100)));
+      return { tier, score };
+    }
+
+    function detectPriorityLever(rec) {
+      const gaps = [
+        { label: "Expand_ANC_4Plus", score: Math.max(0, 85 - rec.anc4) },
+        { label: "Reduce_Maternal_Anemia", score: Math.max(0, rec.anemia - 35) },
+        { label: "Boost_Institutional_Delivery", score: Math.max(0, 95 - rec.inst) * 1.4 },
+        { label: "Curb_Adolescent_Births", score: Math.max(0, (rec.adol - 8) * 3.0) }
+      ];
+      gaps.sort((a, b) => b.score - a.score);
+      return gaps[0].label;
+    }
+
+    function buildFeaturePayload(state, area, baseRecord, simInputs) {
+      const workers = baseRecord.workers || 25.0;
+      const govExp = 1.35;
+      return {
+        State_UT: state,
+        Region: baseRecord.region,
+        State_Group: baseRecord.group,
+        Area_Type: area,
+        Time_Period: "2020-22",
+        Skilled_Birth_Attendance_Pct: Math.min(100, Number((simInputs.inst + 1.2).toFixed(2))),
+        Antenatal_Care_4Plus_Pct: simInputs.anc4,
+        Institutional_Births_Pct: simInputs.inst,
+        Adolescent_Birth_Rate_Per_1000: simInputs.adol,
+        Pregnant_Women_Anemia_Pct: baseRecord.anemia,
+        Health_Workers_Per_10000: workers,
+        Govt_Health_Exp_Pct_GSDP: govExp,
+        Female_Literacy_Pct: 72.0,
+        Care_Gap_Index: Number((100 - (simInputs.anc4 + simInputs.inst) / 2).toFixed(2)),
+        Continuum_Care_Index: Number(((simInputs.anc4 * simInputs.inst) / 100).toFixed(2)),
+        Maternal_Risk_Load: Number(((baseRecord.anemia / 100) * (simInputs.adol / 10)).toFixed(3)),
+        Period_Index: 4,
+        Postnatal_Care_48h_Pct: simInputs.pnc48,
+        IFA_100Days_Consumption_Pct: Number((102 - 0.92 * baseRecord.anemia + 0.15 * simInputs.anc4).toFixed(2)),
+        EmOC_Facility_Readiness_Index: baseRecord.emoc,
+        Modern_Contraceptive_Use_Pct: Number((78 - 1.35 * simInputs.adol).toFixed(2)),
+        Out_Of_Pocket_Health_Burden_Pct: 42.0,
+        Workforce_Spend_Index: Number((workers * govExp).toFixed(2)),
+        Safe_Motherhood_Composite_Score: Number((0.25 * simInputs.anc4 + 0.25 * simInputs.inst + 0.20 * simInputs.inst + 0.15 * simInputs.pnc48 + 0.15 * (100 - baseRecord.anemia)).toFixed(2)),
+        ANC_to_Delivery_Dropoff_Pct: Number((simInputs.inst - simInputs.anc4).toFixed(2))
+      };
+    }
+
+    async function predictMMR(baseRecord, simInputs) {
+      const state = document.getElementById("stateSelect").value;
+      const area = document.getElementById("areaSelect").value;
+      const featMap = buildFeaturePayload(state, area, baseRecord, simInputs);
+
+      try {
+        const res = await fetch("/api/predict-mmr", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fields: Object.keys(featMap),
+            values: Object.values(featMap)
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.predicted_mmr === "number") {
+            backendOnline = true;
+            document.getElementById("scoringModeBadge").textContent = "Scoring: Live WML Backend";
+            return data.predicted_mmr;
+          }
+        }
+      } catch (err) {
+        console.warn("Backend unavailable, using calibrated MMR simulation:", err);
+      }
+
+      backendOnline = false;
+      document.getElementById("scoringModeBadge").textContent = "Scoring: Calibrated Fallback";
+      const deltaMmr =
+        -0.82 * (simInputs.anc4 - baseRecord.anc4) +
+        -1.15 * (simInputs.inst - baseRecord.inst) +
+        -0.55 * (simInputs.pnc48 - baseRecord.pnc48) +
+        2.35 * (simInputs.adol - baseRecord.adol);
+      return Math.max(10.0, Number((baseRecord.mmr + deltaMmr).toFixed(1)));
+    }
+
+    async function checkHealth() {
+      try {
+        const res = await fetch("/health");
+        if (res.ok) {
+          const info = await res.json();
+          document.getElementById("scoringModeBadge").textContent =
+            info.api_key_configured ? "Scoring: WML Ready" : "Scoring: Set IBM_CLOUD_API_KEY";
+        }
+      } catch {
+        document.getElementById("scoringModeBadge").textContent = "Scoring: Local Fallback";
+      }
+    }
+
+    function init() {
+      const stateSel = document.getElementById("stateSelect");
+      Object.keys(STATE_DATA).forEach(st => {
+        const opt = document.createElement("option");
+        opt.value = st;
+        opt.textContent = st;
+        stateSel.appendChild(opt);
+      });
+      renderStateBars();
+      checkHealth();
+      onFilterChange();
+    }
+
+    function onFilterChange() {
+      const state = document.getElementById("stateSelect").value;
+      const area = document.getElementById("areaSelect").value;
+      currentBase = STATE_DATA[state][area];
+
+      document.getElementById("contextSubtitle").textContent =
+        `State: ${state} (${area}) • Region: ${currentBase.region} • Group: ${currentBase.group} • Target: MMR < 70`;
+
+      resetSliders();
+    }
+
+    function resetSliders() {
+      document.getElementById("ancSlider").value = currentBase.anc4;
+      document.getElementById("instSlider").value = currentBase.inst;
+      document.getElementById("pncSlider").value = currentBase.pnc48;
+      document.getElementById("adolSlider").value = currentBase.adol;
+      runSimulation();
+    }
+
+    async function runSimulation() {
+      const simInputs = {
+        anc4: parseFloat(document.getElementById("ancSlider").value),
+        inst: parseFloat(document.getElementById("instSlider").value),
+        pnc48: parseFloat(document.getElementById("pncSlider").value),
+        adol: parseFloat(document.getElementById("adolSlider").value)
+      };
+
+      document.getElementById("ancVal").textContent = simInputs.anc4.toFixed(1) + "%";
+      document.getElementById("instVal").textContent = simInputs.inst.toFixed(1) + "%";
+      document.getElementById("pncVal").textContent = simInputs.pnc48.toFixed(1) + "%";
+      document.getElementById("adolVal").textContent = simInputs.adol.toFixed(1);
+
+      const simMmr = await predictMMR(currentBase, simInputs);
+      const baseRisk = classifyFromMMR(currentBase.mmr);
+      const simRisk = classifyFromMMR(simMmr);
+      const proj2030 = Math.max(10.0, Number((simMmr + 3.5 * currentBase.velocity).toFixed(1)));
+      const onTrack = simMmr < 70 || proj2030 < 70;
+
+      document.getElementById("kpiMmr").textContent = simMmr.toFixed(1);
+      const gap = Number((simMmr - 70.0).toFixed(1));
+      document.getElementById("kpiGap").textContent = (gap > 0 ? "+" : "") + gap.toFixed(1);
+      document.getElementById("kpiGapSub").textContent = gap <= 0
+        ? "Achieves UN SDG 3.1 (< 70)"
+        : "Points above UN 2030 goal";
+
+      const tierBadge = document.getElementById("kpiTier");
+      tierBadge.textContent = simRisk.tier.toUpperCase();
+      tierBadge.className = `badge tier-${simRisk.tier}`;
+      document.getElementById("kpiRiskScore").textContent = `Vulnerability Score: ${simRisk.score} / 100`;
+
+      document.getElementById("kpiTrack").textContent = onTrack ? "YES" : "NO";
+      document.getElementById("kpiProj2030").textContent = `Projected 2030 MMR: ${proj2030.toFixed(1)}`;
+
+      const diff = Number((currentBase.mmr - simMmr).toFixed(1));
+      const pct = currentBase.mmr > 0 ? Number(((diff / currentBase.mmr) * 100).toFixed(1)) : 0;
+
+      document.getElementById("simMmrCompare").textContent = `${currentBase.mmr.toFixed(1)} \u2192 ${simMmr.toFixed(1)}`;
+      document.getElementById("simImprovement").textContent =
+        `${diff >= 0 ? "-" : "+"}${Math.abs(diff).toFixed(1)} pts (${pct >= 0 ? "-" : "+"}${Math.abs(pct).toFixed(1)}%)`;
+      document.getElementById("simTierShift").textContent =
+        `${baseRisk.tier.toUpperCase()} \u2192 ${simRisk.tier.toUpperCase()}`;
+
+      const lever = detectPriorityLever({ ...currentBase, ...simInputs });
+      document.getElementById("priorityLever").textContent = lever;
+
+      const dropoff = Math.max(0, (simInputs.inst - simInputs.anc4)).toFixed(1);
+      document.getElementById("driverList").innerHTML = `
+        <li><span>ANC-to-Delivery Drop-off Gap</span><strong>${dropoff} pp</strong></li>
+        <li><span>Maternal Anemia Prevalence</span><strong>${currentBase.anemia.toFixed(1)}%</strong></li>
+        <li><span>EmOC Facility Readiness Index</span><strong>${currentBase.emoc.toFixed(1)} / 100</strong></li>
+        <li><span>48h Postnatal Checkup Coverage</span><strong>${simInputs.pnc48.toFixed(1)}%</strong></li>
+      `;
+
+      generateGraniteBrief(simMmr, simRisk.tier, lever, simInputs);
+    }
+
+    function generateGraniteBrief(simMmr, tier, lever, simInputs) {
+      const state = document.getElementById("stateSelect").value;
+      const area = document.getElementById("areaSelect").value;
+      const mmrVal = simMmr ?? currentBase.mmr;
+      const tierVal = tier ?? classifyFromMMR(mmrVal).tier;
+      const leverVal = lever ?? detectPriorityLever(currentBase);
+      const ancVal = simInputs ? simInputs.anc4 : currentBase.anc4;
+
+      document.getElementById("graniteBrief").innerHTML = `
+        <strong>Policy Action Brief — ${state} (${area}) | Risk Tier: ${tierVal.toUpperCase()} (MMR ${mmrVal.toFixed(1)})</strong>
+        <ol>
+          <li><strong>Primary Lever (${leverVal}):</strong> Expand early first-trimester registration and ASHA micro-tracking to lift 4+ ANC visits from <strong>${ancVal.toFixed(1)}%</strong> toward the &ge;85% benchmark.</li>
+          <li><strong>Continuum of Postpartum Care:</strong> Mandate 48-hour postnatal home visits and 100+ day Iron-Folic Acid (IFA) adherence to address <strong>${currentBase.anemia.toFixed(1)}%</strong> maternal anemia.</li>
+          <li><strong>24&times;7 EmOC &amp; Referral Readiness:</strong> Upgrade First Referral Unit (FRU) blood storage and obstetric emergency transport (EmOC index: <strong>${currentBase.emoc.toFixed(1)}/100</strong>) under MoHFW SUMAN guidelines.</li>
+        </ol>
+      `;
+    }
+
+    function renderStateBars() {
+      const maxMmr = 210;
+      const container = document.getElementById("stateBars");
+      container.innerHTML = STATE_RANK_SNAPSHOT.map(item => {
+        const pct = Math.min(100, (item.mmr / maxMmr) * 100);
+        const color = item.mmr >= 130 ? "#dc2626" : item.mmr >= 70 ? "#ea580c" : "#16a34a";
+        return `
+          <div class="bar-row">
+            <span>${item.name}</span>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${pct}%; background:${color};"></div>
+            </div>
+            <strong>${item.mmr.toFixed(1)}</strong>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function scrollToSection(id) {
+      document.getElementById(id).scrollIntoView({ behavior: "smooth" });
+    }
+
+    init();
+  </script>
+</body>
+</html>
