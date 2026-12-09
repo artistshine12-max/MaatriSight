@@ -18,10 +18,10 @@ app.add_middleware(
 
 BASE_DIR = Path(__file__).resolve().parent
 WML_SCORING_URL = (
-    "https://us-south.ml.cloud.ibm.com/ml/v4/deployments/"
+    "DEPLOYMENT_URL"
     "01a25655-856b-777b-b945-31f548eab4f5/predictions?version=2021-05-01"
 )
-IBM_CLOUD_API_KEY = os.environ.get("3Idiu3unExLcERu6ljehtoLly6FP2YI3tGBbT9FSIwZf", "")
+IBM_CLOUD_API_KEY = os.environ.get("IBM_CLOUD_API_KEY", "")
 
 _token_cache = {"access_token": None, "expires_at": 0.0}
 
