@@ -47,4 +47,11 @@ MaatriSight/
 * **Backend:** FastAPI, Uvicorn, Requests, and Pydantic (`/api/predict-mmr` proxy + IAM token caching).
 * **Frontend:** HTML5, CSS3, and Vanilla JavaScript (What-If simulator, derived SDG 3.1 / Risk Tier metrics, and fallback scoring).
 
+## Environment Variables
+
+Create a .env file:
+
+IBM_CLOUD_API_KEY=your_api_key
+DEPLOYMENT_URL=your_deployment_url
+
 Built by: Shine
