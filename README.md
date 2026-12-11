@@ -1,4 +1,4 @@
-# MaatriSight — SDG 3.1 Maternal Health Prediction Platform
+# MaatriSight — SDG 3.1 Maternal Mortality Rate Prediction Intelligence Model
 
 **MaatriSight** is a Maternal Health Intelligence and Policy Simulation platform designed to track **UN Sustainable Development Goal (SDG) 3.1** progress (reducing the global Maternal Mortality Ratio to less than 70 per 100,000 live births by 2030). Powered by a trained **MMR regression model** hosted on **IBM Watson Machine Learning (WML) / watsonx.ai**, a **FastAPI** backend proxy, and an interactive **HTML/CSS/JavaScript** dashboard, it supports baseline risk triage, What-If policy simulation, and guideline-grounded action briefs.
 
